@@ -3,7 +3,7 @@ import 'dart:collection';
 import 'dart:developer';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
@@ -31,7 +31,7 @@ class ShareLocationView extends StatefulWidget {
 class _ShareLocationViewState extends State<ShareLocationView> {
   // ✅ Un seul AudioPlayer réutilisable
   final AudioPlayer _audioPlayer = AudioPlayer();
-  late DatabaseReference _ref;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   List<double> _gyroValues = [0, 0, 0];
   double acc = 0;
   double speed = 0;
@@ -41,7 +41,6 @@ class _ShareLocationViewState extends State<ShareLocationView> {
   @override
   void initState() {
     super.initState();
-    _ref = FirebaseDatabase.instance.ref('userLocation');
 
     // ✅ Sauvegarder la subscription du gyroscope
     _gyroSubscription = gyroscopeEventStream().listen((GyroscopeEvent event) {
@@ -233,19 +232,16 @@ class _ShareLocationViewState extends State<ShareLocationView> {
     });
   }
 
-  Future<void> _updateValue(
-      String lat,
-      String long,
-      bool isSafe,
-      String speed,
-      ) async {
-    await _ref.update({
-      widget.passKey: {
-        "lat": lat,
-        "long": long,
-        "isSafe": isSafe,
-        "speed": speed,
-      }
+  Future<void> _updateValue(String lat, String long, bool isSafe, String speed) async {
+    await _firestore
+        .collection('userLocation')
+        .doc(widget.passKey)
+        .set({
+      "lat": lat,
+      "long": long,
+      "isSafe": isSafe,
+      "speed": speed,
+      "timestamp": FieldValue.serverTimestamp(),
     });
   }
 

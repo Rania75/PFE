@@ -144,18 +144,28 @@ Future<void> sendAlert(String? name, String message) async {
   if (uid == null) return;
 
   try {
-    final docSnap = await FirebaseFirestore.instance
-        .collection('FCMToken')
+    // Récupérer l'uid du proche lié au patient
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
         .doc(uid)
         .get();
 
-    if (docSnap.exists) {
-      final token = docSnap.get('token').toString();
-      await Notifications().callOnFcmApiSendPushNotifications(
-        [token],
-        name ?? 'Alerte',
-        message,
-      );
+    final String? caregiverId = doc.data()?['linkedCaregiverId'];
+
+    if (caregiverId != null) {
+      // Écrire l'alerte dans Firestore → le proche la reçoit en temps réel
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(caregiverId)
+          .collection('alerts')
+          .add({
+        'type': 'ACCIDENT',
+        'patientName': name ?? 'Patient',
+        'message': message,
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'urgent',
+        'read': false,
+      });
     }
   } catch (e) {
     print('Erreur sendAlert: $e');
@@ -163,4 +173,3 @@ Future<void> sendAlert(String? name, String message) async {
 }
 
 
-}
