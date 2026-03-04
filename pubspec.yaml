@@ -57,6 +57,14 @@ dependencies:
   firebase_vertexai: ^2.2.0
   firebase_messaging: ^16.1.2
 
+  # ---pour la détection d'accident ---
+  sensors_plus: ^4.0.0
+  firebase_database: 12.1.4
+  http: ^1.2.0
+  syncfusion_flutter_gauges: ^27.1.0
+  audioplayers: ^6.0.0
+  share_plus: ^10.0.0
+
 
 dev_dependencies:
   flutter_test:
@@ -86,6 +94,7 @@ flutter:
 
   assets:
     - assets/models/mobilefacenet.tflite
+    - assets/sounds/beep.mp3
 
 
 
