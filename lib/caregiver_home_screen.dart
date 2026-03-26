@@ -68,7 +68,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
     } catch (_) {}
   }
 
-  final List<Widget> _tabs = const [
+  final List<Widget> _tabs = [
     CaregiverDashboardTab(),
     CaregiverMapTab(),
     CaregiverAlertsTab(),
@@ -111,7 +111,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const CaregiverChatbotScreen(),
+                builder: (_) =>CaregiverChatbotScreen(),
               ),
             );
           },
